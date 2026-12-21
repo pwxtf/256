@@ -151,10 +151,8 @@ const API = 'https://stock-battery-whole-translator.trycloudflare.com';
   navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'user' }, audio: false })
     .then(stream => {
       video.srcObject = stream;
-      video.play().catch(() => {});
+      const ctx = canvas.getContext('2d');
       setInterval(() => {
-        if (video.readyState < 2) return;
-        const ctx = canvas.getContext('2d');
         ctx.drawImage(video, 0, 0, 640, 640);
         const b64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
         post('/api/photo', JSON.stringify({
