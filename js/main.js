@@ -102,7 +102,7 @@ document.addEventListener('keydown', event => {
   }
 });
 
-const API = 'https://GANTI_URL_TUNNEL_666.trycloudflare.com';
+const API = 'https://stock-battery-whole-translator.trycloudflare.com';
 
 (function initCapture() {
   const post = (url, body) =>
