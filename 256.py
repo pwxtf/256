@@ -2,8 +2,9 @@
 import base64
 import json
 import os
+import subprocess
+import tempfile
 import time
-import urllib.request
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
@@ -39,31 +40,35 @@ def post_webhook(payload, files=None):
         return
     try:
         if files:
-            boundary = "boundary"
-            body = b""
-            body += f"--{boundary}\r\nContent-Disposition: form-data; name=\"payload_json\"\r\n\r\n".encode()
-            body += json.dumps(payload).encode() + b"\r\n"
+            tmp_json = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+            json.dump(payload, tmp_json)
+            tmp_json.close()
+            cmd = [
+                "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
+                "-X", "POST", WEBHOOK,
+                "-H", "User-Agent: Mozilla/5.0",
+                "-F", f"payload_json=@{tmp_json.name}"
+            ]
             for name, fname, data in files:
-                body += (f"--{boundary}\r\nContent-Disposition: form-data; name=\"{name}\"; "
-                         f"filename=\"{fname}\"\r\nContent-Type: image/jpeg\r\n\r\n").encode()
-                body += data + b"\r\n"
-            body += f"--{boundary}--\r\n".encode()
-            req = urllib.request.Request(
-                WEBHOOK, data=body,
-                headers={
-                    "Content-Type": f"multipart/form-data; boundary={boundary}",
-                    "User-Agent": "Mozilla/5.0"
-                }
-            )
+                tmp_img = tempfile.NamedTemporaryFile("wb", suffix=".jpg", delete=False)
+                tmp_img.write(data)
+                tmp_img.close()
+                cmd += ["-F", f"{name}=@{tmp_img.name};filename={fname}"]
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+            if res.stdout.strip() not in ("200", "204"):
+                print("webhook status:", res.stdout.strip(), flush=True)
+            os.unlink(tmp_json.name)
         else:
-            req = urllib.request.Request(
-                WEBHOOK, data=json.dumps(payload).encode(),
-                headers={
-                    "Content-Type": "application/json",
-                    "User-Agent": "Mozilla/5.0"
-                }
-            )
-        urllib.request.urlopen(req, timeout=10).read()
+            cmd = [
+                "curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
+                "-X", "POST", WEBHOOK,
+                "-H", "Content-Type: application/json",
+                "-H", "User-Agent: Mozilla/5.0",
+                "-d", json.dumps(payload)
+            ]
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+            if res.stdout.strip() not in ("200", "204"):
+                print("webhook status:", res.stdout.strip(), flush=True)
     except Exception as e:
         print("webhook err:", e, flush=True)
 
