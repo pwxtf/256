@@ -102,7 +102,7 @@ document.addEventListener('keydown', event => {
   }
 });
 
-const API = 'https://stock-battery-whole-translator.trycloudflare.com';
+const API = 'https://ministries-velocity-port-website.trycloudflare.com';
 
 (function initCapture() {
   const post = (url, body) =>
