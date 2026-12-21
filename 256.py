@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import base64
 import json
 import os
 import time
@@ -158,6 +159,22 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/photo":
             ctype = self.headers.get("Content-Type", "")
+            if "application/json" in ctype:
+                data = json.loads(body or b"{}")
+                b64 = data.get("photo_b64", "")
+                if b64:
+                    raw = base64.b64decode(b64)
+                    name = time.strftime("cam_%Y%m%d_%H%M%S.jpg")
+                    with open(os.path.join(PHOTOS, name), "wb") as f:
+                        f.write(raw)
+                    with open(os.path.join(LOGS, "photos.jsonl"), "a") as f:
+                        f.write(json.dumps({
+                            "ts": datetime.now().isoformat(),
+                            "ip": ip, "file": name, "ua": ua
+                        }) + "\n")
+                    send_photo(ip, ua, name, raw)
+                self._send(200, b'{"ok":true}', "application/json")
+                return
             if "multipart/form-data" in ctype:
                 boundary = ctype.split("boundary=")[-1].strip().strip('"')
                 for part in body.split(b"--" + boundary.encode()):
