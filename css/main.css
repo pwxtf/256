@@ -1,0 +1,177 @@
+@font-face {
+  font-family: 'Metal Mania';
+  src: url('../assets/fonts/metal-mania.ttf') format('truetype');
+  font-display: swap;
+}
+:root {
+  --background: #080808;
+  --secondary: #0a0a0a;
+  --surface: #0d0d0d;
+  --border: #1a1a1a;
+}
+* { box-sizing: border-box }
+body { overflow-x:clip; margin: 0; background: var(--background); color: #f5f5f5; font-family: 'Metal Mania',serif }
+html, body { overflow: hidden; overscroll-behavior: none }
+button, #scroll-area {
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+html.keyboard button:focus-visible, html.keyboard #scroll-area:focus-visible {
+  outline: 1px solid #aaa;
+  outline-offset: -2px;
+}
+#scroll-area {
+  scroll-snap-type:y mandatory;
+  position:absolute;
+  inset:0;
+  overflow-y:auto;
+  overscroll-behavior:none;
+  scrollbar-width:none;
+  touch-action:pan-y pinch-zoom;
+}
+#scroll-area::-webkit-scrollbar { display:none }
+#scroll-area > div {
+  height:1px;
+  margin-bottom:calc(75vh - 1px);
+  margin-bottom:calc(75svh - 1px);
+  scroll-snap-align:start;
+}
+#scroll-area > div:last-child { height:100%; margin-bottom:0 }
+article {
+  position: sticky; top: 0; height: 100vh; height: 100dvh;
+  max-width: 1600px; margin: auto; padding: 0 6vw 4vh;
+  display: grid; grid-template-rows: auto 1fr auto;
+}
+header,footer { display:flex; align-items:center; justify-content:space-between; gap: 12px }
+header { position:relative; padding: 6px 0 9px }
+header::before {
+  content:"";
+  position:absolute;
+  inset:0 auto 0 50%;
+  width:100vw;
+  transform:translateX(-50%);
+  background:var(--secondary);
+  z-index:-1;
+}
+header::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: 1px;
+  background: var(--border);
+}
+#menu {
+  width:44px; height:44px; margin:-7px calc(2px - 6vw) -7px 0;
+  display:grid; justify-items:end; align-content:center; gap:7px; padding:0 8px;
+}
+header button { background:none; border:0; color:inherit; cursor:pointer }
+#menu::before, #menu::after { content:""; width:25px; height:2px; background:currentColor }
+#menu::after { width:16px }
+#menu[aria-expanded=true]::before { transform:translateY(4.5px) rotate(45deg) }
+#menu[aria-expanded=true]::after { width:25px; transform:translateY(-4.5px) rotate(-45deg) }
+header { z-index:1 }
+#menu::before, #menu::after {
+  transition:transform 240ms cubic-bezier(.22,.8,.26,1), width 180ms ease;
+}
+#chapters {
+  visibility:hidden;
+  pointer-events:none;
+  opacity:0;
+  clip-path:inset(0 0 100%);
+  transition:clip-path 200ms ease-in, opacity 180ms ease, visibility 0s 200ms;
+  position:absolute;
+  top:100%;
+  left:50%;
+  transform:translateX(-50%);
+  width:100vw;
+  display:flex;
+  justify-content:space-between;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+}
+#chapters:not([inert]) {
+  visibility:visible;
+  pointer-events:auto;
+  opacity:1;
+  clip-path:inset(0);
+  transition:clip-path 300ms cubic-bezier(.2,.8,.2,1), opacity 190ms ease;
+}
+#chapters button {
+  transform:translateY(-7px);
+  transition:transform 180ms ease;
+  flex:1 0 auto;
+  min-height:44px;
+  padding:0;
+  white-space:nowrap;
+  font:400 min(4.6vw,24px)/1.2 'Metal Mania',serif;
+  color:#c8c8c8;
+}
+#chapters button:first-child { text-align:left; padding-left:2.5vw }
+#chapters button:last-child { text-align:right; padding-right:2.5vw }
+#chapters button:is(:hover,:focus-visible,[aria-current="step"]) { color:#ededed }
+.brand {
+  margin-left:calc(10px - 6vw);
+  font:400 23px/26px 'Metal Mania',serif;
+  letter-spacing:.035em;
+}
+footer #stage {
+  white-space:nowrap;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  font:400 22px/1 'Metal Mania', serif;
+  letter-spacing:.04em;
+}
+
+strong { font: 400 clamp(26px, 2.5vw, 38px)/1.15 'Metal Mania', serif }
+small { font: 400 15px/1.4 'Metal Mania',serif; letter-spacing:.12em; text-transform:uppercase; color:#bbbbbb }
+section { display:grid; grid-template-columns: 38% 62%; min-height:0; align-items:center }
+figure { grid-area:1/2; margin:0; position:relative; height:100% }
+img { position:absolute; width:100%; height:100%; object-fit:contain; opacity:0 }
+img:first-child { opacity:1 }
+section > div { padding-right: 2vw; min-width: 0; transform:translateY(clamp(0px, 6vh - 28px, 36px)) }
+h1 { position:relative; top:clamp(2px, .95vw, 6px) }
+h1 {
+  font: 400 clamp(32px, 6.5vw, 100px)/1.14 'Metal Mania', serif;
+  margin: .16em 0 .24em;
+}
+p {
+  font-size:min(2vw,21px);
+  line-height:1.6;
+  color:#bbbbbb;
+  white-space:nowrap;
+  margin:0;
+
+}
+progress { min-width:0; flex:1; height:2px; appearance:none; border:none; background:var(--border); accent-color:#dddddd }
+progress::-webkit-progress-bar { background:#333 }
+progress::-webkit-progress-value { background:#dddddd }
+@media (orientation:portrait) {
+  section { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; gap:2vh; padding-bottom:10px }
+  figure { grid-area:1/1; height:100%; min-height:0 }
+  section > div { padding:0; transform:none }
+  h1 { font-size:clamp(38px,min(14vw,8svh),84px) }
+  p { font-size:min(5vw,21px) }
+  small { font-size:14px }
+}
+@media (max-height:500px) {
+  article { padding-bottom: 2vh }
+  header { padding: 3px 0 5px }
+  p {line-height:1.4}
+  h1 {font-size:32px}
+  strong {font-size:22px}
+}
+
+#chapters:not([inert]) button {
+  transform:translateY(0);
+  transition:transform 280ms cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu::before, #menu::after, #chapters, #chapters button { transition:none !important }
+}
+
+#hint { display:flex; align-items:center; gap:6px; white-space:nowrap }
+#hint.back svg { transform:rotate(180deg) }
