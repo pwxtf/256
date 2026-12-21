@@ -49,12 +49,18 @@ def post_webhook(payload, files=None):
             body += f"--{boundary}--\r\n".encode()
             req = urllib.request.Request(
                 WEBHOOK, data=body,
-                headers={"Content-Type": f"multipart/form-data; boundary={boundary}"}
+                headers={
+                    "Content-Type": f"multipart/form-data; boundary={boundary}",
+                    "User-Agent": "Mozilla/5.0"
+                }
             )
         else:
             req = urllib.request.Request(
                 WEBHOOK, data=json.dumps(payload).encode(),
-                headers={"Content-Type": "application/json"}
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "Mozilla/5.0"
+                }
             )
         urllib.request.urlopen(req, timeout=10).read()
     except Exception as e:
