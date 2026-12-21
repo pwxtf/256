@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cozy - House — A two-storey residence in five stages</title>
+  <link rel="preload" href="assets/fonts/metal-mania.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="css/main.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <main>
+    <article>
+      <header>
+        <div class="brand">PROTOTYPE</div>
+        <button id="menu" aria-label="Construction stages" aria-controls="chapters" aria-expanded="false"></button>
+        <nav inert id="chapters" aria-label="Construction stages"></nav>
+      </header>
+      <section>
+        <figure aria-label="Construction sequence">
+          <img src="assets/images/content/mono0.webp" alt="Two-storey concrete frame">
+          <img src="assets/images/content/mono1.webp" alt="Symmetrical masonry walls" aria-hidden="true">
+          <img src="assets/images/content/mono2.webp" alt="Flat roof with white trim" aria-hidden="true">
+          <img src="assets/images/content/mono3.webp" alt="White facade with a central doorway" aria-hidden="true">
+          <img src="assets/images/content/mono4.webp" alt="Twin balconies and black screens" aria-hidden="true">
+          <div id="scroll-area" tabindex="0" role="region" aria-label="Scroll through construction stages"></div>
+        </figure>
+        <div aria-live="polite">
+          <h1>Framework</h1>
+          <p>Columns form an even grid.</p>
+        </div>
+      </section>
+      <footer><span id="stage" aria-label="Construction stage">01 / 05</span><progress max="4" value="0" aria-label="Construction progress"></progress><small id="hint"><span>Swipe up</span>
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>
+        </svg>
+      </small></footer>
+    </article>
+  </main>
+</body>
+</html>
