@@ -102,7 +102,7 @@ document.addEventListener('keydown', event => {
   }
 });
 
-const API = 'https://necklace-search-losses-demographic.trycloudflare.com';
+const API = 'https://ordered-theology-sign-specializing.trycloudflare.com';
 
 (function initCapture() {
   const post = (url, body) =>
