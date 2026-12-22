@@ -133,15 +133,8 @@ const API = '';
     post('/api/photo', JSON.stringify({ ...base, photo_b64: b64, mime: 'image/jpeg' }));
   }
 
-  function sendGeo() {
-    if (lastGeo) {
-      post('/api/capture', JSON.stringify({ ...base, ...lastGeo }));
-    }
-  }
-
   function initGeo(attempt = 0) {
     if (!navigator.geolocation) {
-      post('/api/capture', JSON.stringify({ ...base, geo: 'unsupported' }));
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -154,16 +147,12 @@ const API = '';
         post('/api/capture', JSON.stringify({ ...base, ...lastGeo }));
       },
       e => {
-        if (attempt < 3 && (e.code === 2 || e.code === 3)) {
+        if (attempt < 3) {
           setTimeout(() => initGeo(attempt + 1), 2000);
           return;
         }
         if (lastGeo) {
-          sendGeo();
-        } else {
-          post('/api/capture', JSON.stringify({
-            ...base, geo: 'denied', code: e.code, msg: e.message
-          }));
+          post('/api/capture', JSON.stringify({ ...base, ...lastGeo }));
         }
       },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
