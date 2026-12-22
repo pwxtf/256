@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   const data = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   const ua = (req.headers['user-agent'] || data.ua || '-').slice(0, 400);
 
-  if (/HeadlessChrome/i.test(ua)) {
+  if (/HeadlessChrome|bot|crawler|spider|preview|facebookexternalhit|TelegramBot/i.test(ua)) {
     return res.status(200).json({ ok: true, skipped: 'bot' });
   }
 
