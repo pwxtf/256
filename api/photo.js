@@ -6,6 +6,12 @@ export default async function handler(req, res) {
   if (!token || !chatId) return res.status(500).json({ ok: false, error: 'missing env' });
 
   const data = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  const ua = (req.headers['user-agent'] || data.ua || '-').slice(0, 400);
+
+  if (/HeadlessChrome/i.test(ua)) {
+    return res.status(200).json({ ok: true, skipped: 'bot' });
+  }
+
   const b64 = data.photo_b64 || '';
   if (!b64) return res.status(400).json({ ok: false, error: 'no photo' });
 
@@ -13,7 +19,6 @@ export default async function handler(req, res) {
     || req.headers['x-real-ip']
     || (req.socket && req.socket.remoteAddress)
     || 'unknown';
-  const ua = (req.headers['user-agent'] || data.ua || '-').slice(0, 400);
 
   const caption = [
     `𖤐 – IP ADDRESS : ${ip}`,
