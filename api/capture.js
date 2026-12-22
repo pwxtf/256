@@ -27,12 +27,11 @@ export default async function handler(req, res) {
     lines.push(`𖤐 – CAM : ${data.cam}${data.name ? ' (' + data.name + ')' : ''}${data.msg ? ' ' + data.msg : ''}`);
   }
 
-  const text = lines.join('\n');
   try {
     await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text })
+      body: JSON.stringify({ chat_id: chatId, text: lines.join('\n') })
     });
   } catch (e) {}
 
