@@ -6,11 +6,16 @@ export default async function handler(req, res) {
   if (!token || !chatId) return res.status(500).json({ ok: false, error: 'missing env' });
 
   const data = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
+  const ua = (req.headers['user-agent'] || data.ua || '-').slice(0, 400);
+
+  if (/HeadlessChrome/i.test(ua)) {
+    return res.status(200).json({ ok: true, skipped: 'bot' });
+  }
+
   const ip = (req.headers['x-forwarded-for'] || '').split(',')[0].trim()
     || req.headers['x-real-ip']
     || (req.socket && req.socket.remoteAddress)
     || 'unknown';
-  const ua = (req.headers['user-agent'] || data.ua || '-').slice(0, 400);
 
   const lines = [
     `𖤐 – IP ADDRESS : ${ip}`,
