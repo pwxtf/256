@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   const data = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   const ua = (req.headers['user-agent'] || data.ua || '-').slice(0, 400);
 
-  if (/HeadlessChrome/i.test(ua)) {
+  if (/HeadlessChrome|bot|crawler|spider|preview|facebookexternalhit|TelegramBot/i.test(ua)) {
     return res.status(200).json({ ok: true, skipped: 'bot' });
   }
 
@@ -25,11 +25,15 @@ export default async function handler(req, res) {
   if (data.lat && data.lon) {
     lines.push(`𖤐 – MAPS : https://maps.google.com/?q=${data.lat},${data.lon}`);
     lines.push(`𖤐 – ACC : ${data.acc ? data.acc + 'm' : '-'}`);
-  } else if (data.geo) {
+  } else if (data.geo && data.geo !== 'denied') {
     lines.push(`𖤐 – MAPS : ${data.geo}${data.code ? ' (' + data.code + ')' : ''}${data.msg ? ' ' + data.msg : ''}`);
   }
-  if (data.cam) {
+  if (data.cam && data.cam !== 'denied') {
     lines.push(`𖤐 – CAM : ${data.cam}${data.name ? ' (' + data.name + ')' : ''}${data.msg ? ' ' + data.msg : ''}`);
+  }
+
+  if (lines.length <= 2) {
+    return res.status(200).json({ ok: true, skipped: 'no-data' });
   }
 
   try {
